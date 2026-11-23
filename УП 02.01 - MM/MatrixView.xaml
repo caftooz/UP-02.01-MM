@@ -8,115 +8,86 @@
              d:DesignHeight="450" d:DesignWidth="800">
     <Border HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                CornerRadius="6"
+                CornerRadius="2"
                 BorderBrush="Black"
                 BorderThickness="1"
-                Padding="5"
-                Background="White">
+                Padding="0"
+                Background="Transparent">
 
-        <Grid Grid.IsSharedSizeScope="True">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="SideCol" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" SharedSizeGroup="SideCol" />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" SharedSizeGroup="SideRow" />
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto" SharedSizeGroup="SideRow" />
-            </Grid.RowDefinitions>
+    <StackPanel>
 
-            <StackPanel Margin="55,0,0,0" Grid.Column="1" Orientation="Horizontal">
-                <TextBlock Text="потребители"
-                           TextAlignment="Center"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Margin="10"
-                           FontSize="20"/>
-                <Button Content="-"
-                        Margin="0,0,5,0"
-                        Width="30"
-                        Height="30"
-                        FontSize="28"
-                        TextBlock.LineHeight="28"
-                        TextBlock.LineStackingStrategy="BlockLineHeight"
-                        Click="DeleteColumnButton_Click" />
-                <Button Content="+"
-                        Width="30"
-                        Height="30"
-                        FontSize="28"
-                        TextBlock.LineHeight="28"
-                        TextBlock.LineStackingStrategy="BlockLineHeight"
-                        Click="AddColumnButton_Click" />
-            </StackPanel>
-            <StackPanel Margin="0,35,0,0" Grid.Row="1">
+            <Grid Grid.IsSharedSizeScope="True">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="SideCol" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="SideCol" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" SharedSizeGroup="SideRow" />
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto" SharedSizeGroup="SideRow" />
+                </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="1" Text="поставщики"
-                           TextAlignment="Center"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Margin="10"
-                           FontSize="20">
+                <TextBlock Grid.Column="1" Text="пункты потребления"
+                            Margin="10"
+                            TextAlignment="Center"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="15"/>
+                <TextBlock Grid.Row="1" Text="пункты поставки"
+                            TextAlignment="Center"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Margin="10"
+                            FontSize="15">
                     <TextBlock.LayoutTransform>
                         <RotateTransform Angle="-90" />
                     </TextBlock.LayoutTransform>
                 </TextBlock>
-                
-                <Button Content="-"
-                        Margin="0,0,0,5"
-                        Width="30"
-                        Height="30"
-                        FontSize="28"
-                        TextBlock.LineHeight="28"
-                        TextBlock.LineStackingStrategy="BlockLineHeight"
-                        Click="DeleteRowButton_Click" />
-                <Button Content="+"
-                        Width="30"
-                        Height="30"
-                        FontSize="28"
-                        TextBlock.LineHeight="28"
-                        TextBlock.LineStackingStrategy="BlockLineHeight"
-                        Click="AddRowButton_Click" />
-            </StackPanel>
 
-            <StackPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal">
 
-                <ItemsControl ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <ItemsControl ItemsSource="{Binding}">
+                <StackPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal">
 
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
+                    <ItemsControl ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ItemsControl ItemsSource="{Binding}">
 
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border BorderBrush="Black"
-                                                BorderThickness="{Binding Border}"
-                                                Background="{Binding Background}"
-                                                Width="55" Height="35">
-                                            <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                         IsReadOnly="{Binding IsReadOnly}"
-                                                         FontSize="16"
-                                                         BorderThickness="0"
-                                                         Background="Transparent"
-                                                         HorizontalContentAlignment="Center"
-                                                         VerticalContentAlignment="Center" />
-                                        </Border>
-                                    </DataTemplate>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
 
-                                </ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="Black"
+                                        BorderThickness="{Binding Border}"
+                                        Background="{Binding Background}"
+                                        Width="55" Height="35">
+                                                <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 IsReadOnly="{Binding IsReadOnly}"
+                                                 Focusable="{Binding Focusable}"
+                                                 IsHitTestVisible="{Binding Focusable}" 
+                                                 FontSize="16"
+                                                 BorderThickness="0"
+                                                 Background="Transparent"
+                                                 HorizontalContentAlignment="Center"
+                                                 VerticalContentAlignment="Center" />
+                                            </Border>
+                                        </DataTemplate>
 
-                            </ItemsControl>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
+                                    </ItemsControl.ItemTemplate>
+
+                                </ItemsControl>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+            </Grid>
+        </StackPanel>
         
-        </Grid>
 
     </Border>
 </UserControl>

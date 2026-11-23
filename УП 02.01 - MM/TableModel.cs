@@ -18,9 +18,125 @@ public class TableModel : INotifyPropertyChanged
         Matrix = CalculateView();
     }
 
+    public int[,] MatrixNumbers => _numbers;
     public void SetReadOnly(bool isReadOnly)
     {
         _isReadOnly = isReadOnly;
+        Matrix = CalculateView();
+    }
+
+    public (int[] rows, int[] columns) GetCR()
+    {
+        return (_rows, _columns);
+    }
+    public (int, int) GetSize()
+    {
+        return (_rows.Length, _columns.Length);
+    }
+
+    public void StabilizeTable()
+    {
+        if (_rows.Sum() != _columns.Sum())
+        {
+            if (_rows.Sum() > _columns.Sum())
+            {
+                AddEmptyColumn();
+                _columns[^1] = _rows.Sum() - _columns.Sum();
+            }
+            else
+            {
+                AddEmptyRow();
+                _rows[^1] = _columns.Sum() - _rows.Sum();
+            }
+        }
+
+        for (int i = 0; i < _rows.Length; i++)
+        {
+            bool allEmpty = false;
+            if (_rows[i] == 0)
+            {
+                allEmpty = true;
+                for (int j = 0; j < _columns.Length; j++)
+                {
+                    if (_numbers[i, j] != 0)
+                    {
+                        allEmpty = false;
+                        break;
+                    }
+                }
+            }
+            if (allEmpty)
+            {
+                var temp = _rows;
+                _rows = new int[_rows.Length - 1];
+                for (int j = 0; j < _rows.Length; j++)
+                {
+                    if (j < i)
+                        _rows[j] = temp[j];
+                    else if (j >= i)
+                        _rows[j] = temp[j + 1];
+                }
+
+                var tempNumbers = _numbers;
+                _numbers = new int[_rows.Length, _columns.Length];
+
+                for (int j = 0; j < _rows.Length; j++)
+                {
+                    for (int k = 0; k < _columns.Length; k++)
+                    {
+                        if (j < i)
+                            _numbers[j, k] = tempNumbers[j, k];
+                        else if (j >= i)
+                            _numbers[j, k] = tempNumbers[j + 1, k];
+                    }
+                }
+                i--;
+            }
+        }
+
+        for (int j = 0; j < _columns.Length; j++)
+        {
+            bool allEmptyCol = false;
+            if (_columns[j] == 0)
+            {
+                allEmptyCol = true;
+                for (int k = 0; k < _rows.Length; k++)
+                {
+                    if (_numbers[k, j] != 0)
+                    {
+                        allEmptyCol = false;
+                        break;
+                    }
+                }
+            }
+            if (allEmptyCol)
+            {
+                var temp = _columns;
+                _columns = new int[_columns.Length - 1];
+                for (int k = 0; k < _columns.Length; k++)
+                {
+                    if (k < j)
+                        _columns[k] = temp[k];
+                    else if (k >= j)
+                        _columns[k] = temp[k + 1];
+                }
+                var tempNumbers = _numbers;
+                _numbers = new int[_rows.Length, _columns.Length];
+                for (int k = 0; k < _rows.Length; k++)
+                {
+                    for (int l = 0; l < _columns.Length; l++)
+                    {
+                        if (l < j)
+                            _numbers[k, l] = tempNumbers[k, l];
+                        else if (l >= j)
+                            _numbers[k, l] = tempNumbers[k, l + 1];
+                    }
+                }
+                j--;
+            }
+        }
+
+
         Matrix = CalculateView();
     }
     public bool CheckTable(out string message)
@@ -58,8 +174,118 @@ public class TableModel : INotifyPropertyChanged
     }
     private bool _isReadOnly;
 
+    public int CalculateMinElement(int[,] matrix)
+    {
+        if (_rows.Sum() != _columns.Sum())
+        {
+            MessageBox.Show("Сумма значений в строках и столбцах не совпадает. Пожалуйста, сбалансируйте таблицу перед расчетом.");
+            return 0;
+        }
+
+
+        List<int> r = new(_rows.Length);
+        List<int> c = new(_columns.Length);
+        for (int i = 0; i < _rows.Length; i++)
+            r.Add(i);
+        for (int j = 0; j < _columns.Length; j++)
+            c.Add(j);
+
+        var tmpRows = new int[_rows.Length];
+        var tmpCols = new int[_columns.Length];
+
+        foreach (var i in r)
+            tmpRows[i] = _rows[i];
+        foreach (var j in c)
+            tmpCols[j] = _columns[j];
+
+        while (r.Count > 0 && c.Count > 0)
+        {
+            int minValue = int.MaxValue;
+            int minRow = -1;
+            int minCol = -1;
+            foreach (var i in r)
+            {
+                foreach (var j in c)
+                {
+                    if (matrix[i, j] < minValue)
+                    {
+                        minValue = matrix[i, j];
+                        minRow = i;
+                        minCol = j;
+                    }
+                }
+            }
+            int allocation = Math.Min(tmpRows[minRow], tmpCols[minCol]);
+            _numbers[minRow, minCol] = allocation;
+            tmpRows[minRow] -= allocation;
+            tmpCols[minCol] -= allocation;
+            if (tmpRows[minRow] == 0)
+                r.Remove(minRow);
+            if (tmpCols[minCol] == 0)
+                c.Remove(minCol);
+        }
+
+        Matrix = CalculateView(true);
+        return CalculateResult(matrix);
+    }
+
+    public int CalculateResult(int[,] matrix)
+    {
+        int totalCost = 0;
+        for (int i = 0; i < _rows.Length; i++)
+        {
+            for (int j = 0; j < _columns.Length; j++)
+            {
+                totalCost += matrix[i, j] * _numbers[i, j];
+            }
+        }
+        return totalCost;
+    }
+    public int CalculateNorthWestCorner(int[,] matrix)
+    {
+        if (_rows.Sum() != _columns.Sum())
+        {
+            MessageBox.Show("Сумма значений в строках и столбцах не совпадает. Пожалуйста, сбалансируйте таблицу перед расчетом.");
+            return 0;
+        }
+
+        List<int> r = new(_rows.Length);
+        List<int> c = new(_columns.Length);
+        for (int i = 0; i < _rows.Length; i++)
+            r.Add(i);
+        for (int j = 0; j < _columns.Length; j++)
+            c.Add(j);
+
+        var tmpRows = new int[_rows.Length];
+        var tmpCols = new int[_columns.Length];
+
+        foreach (var i in r)
+            tmpRows[i] = _rows[i];
+        foreach (var j in c)
+            tmpCols[j] = _columns[j];
+
+        while (r.Count > 0 && c.Count > 0)
+        {
+            int i = r[0];
+            int j = c[0];
+            int minValue = Math.Min(tmpRows[i], tmpCols[j]);
+            _numbers[i, j] = minValue;
+            tmpRows[i] -= minValue;
+            tmpCols[j] -= minValue;
+            if (tmpRows[i] == 0)
+                r.RemoveAt(0);
+            if (tmpCols[j] == 0)
+                c.RemoveAt(0);
+        }
+
+        Matrix = CalculateView(true);
+        return CalculateResult(matrix);
+    }
+
     public void AddEmptyRow()
     {
+        if (_rows.Length >= 10)
+            return;
         int newRowIndex = _rows.Length;
         Array.Resize(ref _rows, newRowIndex + 1);
         _rows[newRowIndex] = 0;
@@ -113,6 +339,8 @@ public class TableModel : INotifyPropertyChanged
     }
     public void AddEmptyColumn()
     {
+        if (_columns.Length >= 10)
+            return;
         int newColumnIndex = _columns.Length;
         Array.Resize(ref _columns, newColumnIndex + 1);
         _columns[newColumnIndex] = 0;
@@ -158,6 +386,7 @@ public class TableModel : INotifyPropertyChanged
         private string? _text;
         private Brush _background = Brushes.Transparent;
         private bool _isReadOnly = true;
+        public bool Focusable => !_isReadOnly;
         public bool IsReadOnly
         {
             get => _isReadOnly;
@@ -174,23 +403,13 @@ public class TableModel : INotifyPropertyChanged
                 {
                     int n = 0;
                     if (String.IsNullOrEmpty(value))
-                    {
                         _text = "";
-                        OnPropertyChanged();
+                    else if (!int.TryParse(value, out n))
                         return;
-                    }
+                    else if (n == 0)
+                        _text = "";
                     else
-                    {
-                        if (!int.TryParse(value, out n))
-                            return;
-                    }
-
-                    if (n == 0)
-                    {
-                        _text = "";
-                        OnPropertyChanged();
-                        return;
-                    }
+                        _text = value;
 
                     if (x == rows.Length + 1)
                     {
@@ -207,7 +426,6 @@ public class TableModel : INotifyPropertyChanged
                     else
                         numbers[x - 1, y - 1] = n;
 
-                    _text = value;
                     OnPropertyChanged();
                     return;
 
@@ -261,7 +479,7 @@ public class TableModel : INotifyPropertyChanged
 
     }
 
-    public ObservableCollection<ObservableCollection<CellModel>> CalculateView()
+    public ObservableCollection<ObservableCollection<CellModel>> CalculateView(bool isView = false)
     {
         int totalRows = _rows.Length + 2;
         int totalColumns = _columns.Length + 2;
@@ -281,12 +499,14 @@ public class TableModel : INotifyPropertyChanged
             var cm = view[i + 1][0];
             cm.Text = "А" + (i + 1);
             cm.Border = GetCellBorder(i + 1, 0, totalRows, totalColumns);
+            cm.Background = Brushes.White;
         }
         for (int i = 0; i < _columns.Length; i++)
         {
             var cm = view[0][i + 1];
             cm.Text = "В" + (i + 1);
             cm.Border = GetCellBorder(0, i + 1, totalRows, totalColumns);
+            cm.Background = Brushes.White;
         }
 
         for (int i = 0; i < _rows.Length; i++)
@@ -296,7 +516,7 @@ public class TableModel : INotifyPropertyChanged
                 var cm = view[i + 1][j + 1];
                 cm.Text = _numbers[i, j].ToString();
                 cm.Border = GetCellBorder(i + 1, j + 1, totalRows, totalColumns);
-                cm.Background = Brushes.LightBlue;
+                cm.Background = isView && _numbers[i, j] != 0 ? Brushes.LightGreen : Brushes.LightBlue;
                 cm.IsReadOnly = !_isReadOnly;
             }
         }

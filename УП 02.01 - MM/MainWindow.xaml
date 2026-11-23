@@ -5,26 +5,166 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:UP02_01_MM"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        WindowStartupLocation="CenterScreen"
+        Title="MainWindow" Height="600" Width="1200">
 
-        <StackPanel>
-            <local:MatrixView 
-                x:Name="MyMatrix"
-                TopHeader="потребители"
-                LeftHeader="поставщики" 
-                AddColumnClicked="MyMatrix_AddColumnClicked"
-                DeleteColumnClicked="MyMatrix_DeleteColumnClicked"
-                AddRowClicked="MyMatrix_AddRowClicked"
-                DeleteRowClicked="MyMatrix_DeleteRowClicked"/>
-                
-            <Button Content="Проверить"
-                    Width="100"
-                    Height="30"
-                    Margin="10"
-                    HorizontalAlignment="Left"
-                    Click="Button_Click"/>
-            <TextBlock x:Name="CheckTB"/>
-        </StackPanel>
-            </Grid>
+    <Grid>
+        <Line X1="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}, Converter={StaticResource Value2Converter}}" 
+              Y1="0" 
+              X2="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}, Converter={StaticResource Value2Converter}}" 
+              Y2="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Grid}}"
+              Stroke="Black" StrokeThickness="2"
+              Grid.Column="1"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel VerticalAlignment="Top"
+                HorizontalAlignment="Center">
+
+                <StackPanel Orientation="Horizontal"
+                    Margin="10">
+                    <TextBlock Text="Колонки" Width="70"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="15"/>
+                    <Button Content="-"
+                    Width="30"
+                    Height="25"
+                    FontSize="25"
+                    TextBlock.LineHeight="23"
+                    TextBlock.LineStackingStrategy="BlockLineHeight"
+                    Click="MyMatrix_DeleteColumnClicked" 
+                    Margin="0,0,10,0">
+                    </Button>
+                    <Button Content="+"
+                    Width="30"
+                    Height="25"
+                    FontSize="25"
+                    TextBlock.LineHeight="23"
+                    TextBlock.LineStackingStrategy="BlockLineHeight"
+                    Click="MyMatrix_AddColumnClicked" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal"
+                    Margin="10">
+                    <TextBlock Text="Строки" Width="70"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontSize="15"/>
+                    <Button Content="-"
+                    Width="30"
+                    Height="25"
+                    FontSize="25"
+                    TextBlock.LineHeight="23"
+                    TextBlock.LineStackingStrategy="BlockLineHeight"
+                    Click="MyMatrix_DeleteRowClicked" 
+                    Margin="0,0,10,0">
+                    </Button>
+                    <Button Content="+"
+                    Width="30"
+                    Height="25"
+                    FontSize="25"
+                    TextBlock.LineHeight="23"
+                    TextBlock.LineStackingStrategy="BlockLineHeight"
+                    Click="MyMatrix_AddRowClicked">
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+
+            <Border CornerRadius="10"
+            BorderThickness="0"
+            BorderBrush="Black"
+            Grid.Row="1"
+            Margin="10">
+                <local:MatrixView 
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            x:Name="MyMatrix"/>
+            </Border>
+
+            <StackPanel VerticalAlignment="Top"
+                HorizontalAlignment="Center"
+                Grid.Row="2">
+                <Button Content="Сбалансировать"
+                Width="200"
+                Height="25"
+                Margin="10"
+                HorizontalAlignment="Left"
+                Click="Button_Click"/>
+
+                <ComboBox x:Name="MethodComboBox"
+                  Width="200"
+                  Height="25"
+                  Margin="10"
+                  HorizontalAlignment="Left">
+                    <ComboBoxItem x:Uid="1" Content="Метод северо-западного угла" IsSelected="True"/>
+                    <ComboBoxItem x:Uid="2" Content="Метод минимального элемента"/>
+                </ComboBox>
+
+                <Button Content="Рассчитать"
+                x:Name="CalculateButton"
+                Width="200"
+                Height="25"
+                Margin="10"
+                HorizontalAlignment="Left" Click="CalculateButton_Click"/>
+
+            </StackPanel>
+
+
+            <Border CornerRadius="10"
+            Grid.Column="1"
+            Grid.Row="1"
+            BorderThickness="0"
+            BorderBrush="Black"
+            Margin="10">
+                <Grid>
+                    <local:MatrixView 
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        x:Name="MyOutputMatrix"/>
+                </Grid>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" 
+                VerticalAlignment="Top"
+                        HorizontalAlignment="Center"
+                Grid.Column="1"
+                Grid.Row="2">
+
+                <TextBlock x:Name="ResultTextBlock"
+                   Text="Стоимость перевозок:"
+                   Width="200"
+                   Height="25"
+                   Margin="10"
+                   HorizontalAlignment="Left"
+                   FontSize="15"/>
+
+                <Border Margin="10"
+                BorderThickness="1"
+                BorderBrush="Black"
+                Padding="3"
+                        Width="200"
+                        Height="25">
+                    <TextBlock x:Name="ResultValueTextBlock"
+                        Text="432943"
+                        Foreground="Green"
+                        HorizontalAlignment="Left"
+                        TextAlignment="Right"
+                        VerticalAlignment="Center"
+                        TextBlock.LineHeight="25"
+                        TextBlock.LineStackingStrategy="BlockLineHeight"
+                        FontWeight="Bold"
+                        FontSize="23"/>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Grid>
+    
 </Window>
