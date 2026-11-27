@@ -86,9 +86,33 @@ public partial class MainWindow : Window
         var worksheet = workbook.Worksheets.Add("Данные");
 
         var row = _model.FillExelWorksheet(worksheet, 1);
-        _modelOutput.FillExelWorksheet(worksheet, row);
 
-        worksheet.Columns().AdjustToContents();
+        if (MethodComboBox.SelectedItem is ComboBoxItem selectedItem)
+        {
+            var rc = _model.GetCR();
+            var range = worksheet.Range(row + 1, 1, row + 1, rc.columns.Length + 3).Merge();
+            range.Value = selectedItem.Content as string;
+            range.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+            range.Style.Font.Bold = true;
+        }
+
+        _modelOutput.FillExelWorksheet(worksheet, row + 2, true);
+
+        if (!string.IsNullOrEmpty(ResultValueTextBlock.Text) && int.TryParse(ResultValueTextBlock.Text, out int intResult))
+        {
+            var rc = _model.GetCR();
+            var range = worksheet.Range(row + 1, rc.columns.Length + 4, row + 1, rc.columns.Length + 6).Merge();
+            range.Value = intResult;
+            range.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+            range.Style.Font.Bold = true;
+            range.Style.Font.FontSize = 14;
+        }
+
+        worksheet.Columns().Width = 6;
+        worksheet.Rows().Height = 30;
+        worksheet.FirstColumn().InsertColumnsBefore(1);
+        worksheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        worksheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
         workbook.SaveAs(dialog.FileName);
     }
     private void CalculateButton_Click(object sender, RoutedEventArgs e)

@@ -19,29 +19,64 @@ public class TableModel : INotifyPropertyChanged
         Matrix = CalculateView();
     }
 
-    public int FillExelWorksheet(IXLWorksheet worksheet, int startRow)
+    public int FillExelWorksheet(IXLWorksheet worksheet, int startRow, bool isOutput = false)
     {
-        var range = worksheet.Range(1 + startRow, 3, 1 + startRow, 32 + _columns.Length).Merge();
+        var range = worksheet.Range(1 + startRow, 3, 1 + startRow, 2 + _columns.Length).Merge();
         range.Value = "пункты потребления";
+        range.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+
+        var range4 = worksheet.Range(2 + startRow, 3, 2 + startRow, 2 + _columns.Length);
+        range4.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+        range4.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+
+
+        var range6 = worksheet.Range(3 + startRow, _columns.Length + 3, _rows.Length + 2 + startRow, _columns.Length + 3);
+        range6.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+        range6.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
 
         for (int i = 0; i < _rows.Length; i++)
         {
-            worksheet.Cell(i + 3 + startRow, _columns.Length + 3).Value = _rows[i];
+            var cell = worksheet.Cell(i + 3 + startRow, _columns.Length + 3);
+            cell.Value = _rows[i];
+            cell.Style.Fill.BackgroundColor = XLColor.LightSalmon;
             worksheet.Cell(i + 3 + startRow, 2).Value = $"A{i + 1}";
         }
+
         var range2 = worksheet.Range(3 + startRow, 1, 2 + startRow + _rows.Length, 1).Merge();
         range2.Value = "пункты поставки";
         range2.Style.Alignment.TextRotation = 90;
+        range2.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+
+        var range5 = worksheet.Range(3 + startRow, 2, 2 + startRow + _rows.Length, 2);
+        range5.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+        range5.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+
+        var range7 = worksheet.Range(_rows.Length + 3 + startRow, 3, _rows.Length + 3 + startRow, 2 + _columns.Length);
+        range7.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+        range7.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+
         for (int i = 0; i < _columns.Length; i++)
         {
-            worksheet.Cell(_rows.Length + 3 + startRow, i + 3).Value = _columns[i];
+            var cell = worksheet.Cell(_rows.Length + 3 + startRow, i + 3);
+            cell.Value = _columns[i];
+            cell.Style.Fill.BackgroundColor = XLColor.LightSalmon;
             worksheet.Cell(2 + startRow, i + 3).Value = $"B{i + 1}";
         }
+
+        var range3 = worksheet.Range(3 + startRow, 3, 2 + startRow + _rows.Length, 2 + _columns.Length);
+        range3.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+        range3.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+
 
         for (int i = 0; i < _numbers.GetLength(0); i++)
             for (int j = 0; j < _numbers.GetLength(1); j++)
             {
-                worksheet.Cell(i + 3 + startRow, j + 3).Value = _numbers[i, j];
+                var cell = worksheet.Cell(i + 3 + startRow, j + 3);
+                cell.Value = _numbers[i, j];
+                if (isOutput && _numbers[i, j] != 0)
+                    cell.Style.Fill.BackgroundColor = XLColor.LightGreen;
+                else
+                    cell.Style.Fill.BackgroundColor = XLColor.LightSkyBlue;
             }
 
         return _rows.Length + startRow + 4;
