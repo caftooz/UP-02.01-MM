@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using ClosedXML.Excel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
@@ -18,10 +19,51 @@ public class TableModel : INotifyPropertyChanged
         Matrix = CalculateView();
     }
 
+    public int FillExelWorksheet(IXLWorksheet worksheet, int startRow)
+    {
+        var range = worksheet.Range(1 + startRow, 3, 1 + startRow, 32 + _columns.Length).Merge();
+        range.Value = "пункты потребления";
+
+        for (int i = 0; i < _rows.Length; i++)
+        {
+            worksheet.Cell(i + 3 + startRow, _columns.Length + 3).Value = _rows[i];
+            worksheet.Cell(i + 3 + startRow, 2).Value = $"A{i + 1}";
+        }
+        var range2 = worksheet.Range(3 + startRow, 1, 2 + startRow + _rows.Length, 1).Merge();
+        range2.Value = "пункты поставки";
+        range2.Style.Alignment.TextRotation = 90;
+        for (int i = 0; i < _columns.Length; i++)
+        {
+            worksheet.Cell(_rows.Length + 3 + startRow, i + 3).Value = _columns[i];
+            worksheet.Cell(2 + startRow, i + 3).Value = $"B{i + 1}";
+        }
+
+        for (int i = 0; i < _numbers.GetLength(0); i++)
+            for (int j = 0; j < _numbers.GetLength(1); j++)
+            {
+                worksheet.Cell(i + 3 + startRow, j + 3).Value = _numbers[i, j];
+            }
+
+        return _rows.Length + startRow + 4;
+    }
+
     public int[,] MatrixNumbers => _numbers;
     public void SetReadOnly(bool isReadOnly)
     {
         _isReadOnly = isReadOnly;
+        Matrix = CalculateView();
+    }
+    public void ClearTable()
+    {
+        for (int i = 0; i < _rows.Length; i++)
+            _rows[i] = 0;
+        for (int i = 0; i < _columns.Length; i++)
+            _columns[i] = 0;
+
+        for (int i = 0; i < _numbers.GetLength(0); i++)
+            for (int j = 0; j < _numbers.GetLength(1); j++)
+                _numbers[i, j] = 0;
+
         Matrix = CalculateView();
     }
 

@@ -29,6 +29,7 @@
             <StackPanel VerticalAlignment="Top"
                 HorizontalAlignment="Center">
 
+                
                 <StackPanel Orientation="Horizontal"
                     Margin="10">
                     <TextBlock Text="Колонки" Width="70"
@@ -76,6 +77,14 @@
                     Click="MyMatrix_AddRowClicked">
                     </Button>
                 </StackPanel>
+
+                <Button Content="Очистить"
+                        x:Name="ClearButton"
+                        Width="200"
+                        Height="25"
+                        Margin="10"
+                        HorizontalAlignment="Left" 
+                        Click="ClearButton_Click"/>
             </StackPanel>
 
             <Border CornerRadius="10"
@@ -132,13 +141,15 @@
                 </Grid>
             </Border>
 
-            <StackPanel Orientation="Horizontal" 
-                VerticalAlignment="Top"
+            <StackPanel
+                        VerticalAlignment="Top"
                         HorizontalAlignment="Center"
                 Grid.Column="1"
                 Grid.Row="2">
+                
+                <StackPanel Orientation="Horizontal" >
 
-                <TextBlock x:Name="ResultTextBlock"
+                    <TextBlock x:Name="ResultTextBlock"
                    Text="Стоимость перевозок:"
                    Width="200"
                    Height="25"
@@ -146,23 +157,34 @@
                    HorizontalAlignment="Left"
                    FontSize="15"/>
 
-                <Border Margin="10"
-                BorderThickness="1"
-                BorderBrush="Black"
-                Padding="3"
+                    <Border Margin="10"
+                            BorderThickness="1"
+                            BorderBrush="Black"
+                            Padding="3"
+                            Width="200"
+                            Height="25">
+                        <TextBlock x:Name="ResultValueTextBlock"
+                                   Text="432943"
+                                   Foreground="Green"
+                                   HorizontalAlignment="Left"
+                                   TextAlignment="Right"
+                                   VerticalAlignment="Center"
+                                   TextBlock.LineHeight="25"
+                                   TextBlock.LineStackingStrategy="BlockLineHeight"
+                                   FontWeight="Bold"
+                                   FontSize="23"/>
+                    </Border>
+                </StackPanel>
+
+
+                <Button Content="Экспортровать в EXEL"
+                        x:Name="ExportButton"
+                        HorizontalAlignment="Center"
                         Width="200"
-                        Height="25">
-                    <TextBlock x:Name="ResultValueTextBlock"
-                        Text="432943"
-                        Foreground="Green"
-                        HorizontalAlignment="Left"
-                        TextAlignment="Right"
-                        VerticalAlignment="Center"
-                        TextBlock.LineHeight="25"
-                        TextBlock.LineStackingStrategy="BlockLineHeight"
-                        FontWeight="Bold"
-                        FontSize="23"/>
-                </Border>
+                        Height="25"
+                        Margin="10"
+                        Click="ExportButton_Click"/>
+
             </StackPanel>
         </Grid>
     </Grid>

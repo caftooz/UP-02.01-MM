@@ -1,4 +1,6 @@
-﻿using System.Windows;
+﻿using ClosedXML.Excel;
+using Microsoft.Win32;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace UP02_01_MM;
@@ -64,6 +66,31 @@ public partial class MainWindow : Window
         UpdateMatrixView();
     }
 
+    private void ClearButton_Click(object sender, RoutedEventArgs e)
+    {
+        _model.ClearTable();
+        UpdateMatrixView();
+    }
+    private void ExportButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Filter = "Excel Workbook (*.xlsx)|*.xlsx",
+            FileName = "Export.xlsx"
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        using var workbook = new XLWorkbook();
+        var worksheet = workbook.Worksheets.Add("Данные");
+
+        var row = _model.FillExelWorksheet(worksheet, 1);
+        _modelOutput.FillExelWorksheet(worksheet, row);
+
+        worksheet.Columns().AdjustToContents();
+        workbook.SaveAs(dialog.FileName);
+    }
     private void CalculateButton_Click(object sender, RoutedEventArgs e)
     {
         UpdateMatrixView();
