@@ -11,9 +11,9 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Border Style="{StaticResource Card}">
+            <Border>
                 <StackPanel>
-                    <TextBlock Text="Исходные данные" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="Исходные данные"/>
                     <WrapPanel Margin="0,14,0,12">
                         <TextBlock Text="Колонки" VerticalAlignment="Center" Margin="0,0,8,6"/>
                         <Button Content="−" Click="MyMatrix_DeleteColumnClicked" Margin="0,0,4,6"
@@ -37,15 +37,15 @@
                             <ComboBoxItem x:Uid="1" Content="Метод северо-западного угла" IsSelected="True"/>
                             <ComboBoxItem x:Uid="2" Content="Метод минимального элемента"/>
                         </ComboBox>
-                        <Button Content="Рассчитать" Style="{StaticResource PrimaryButton}"
+                        <Button Content="Рассчитать"
                                 Click="CalculateButton_Click" Margin="0,0,0,8"/>
                     </WrapPanel>
                 </StackPanel>
             </Border>
 
-            <Border Grid.Column="2" Style="{StaticResource Card}">
+            <Border Grid.Column="2">
                 <StackPanel>
-                    <TextBlock Text="План перевозок" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Margin="0,37,0,0" Text="План перевозок"/>
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
                                   Margin="0,14,0,0">
                         <local:MatrixView x:Name="MyOutputMatrix"/>

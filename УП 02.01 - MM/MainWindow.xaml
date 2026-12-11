@@ -7,7 +7,7 @@
         UseLayoutRounding="True">
     <Window.Resources>
         <Style x:Key="NavigationButton" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="#D8E4F6"/>
+            <Setter Property="Foreground" Value="Black"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -16,21 +16,10 @@
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="Surface" Background="{TemplateBinding Background}"
                                 BorderBrush="Transparent" BorderThickness="1"
-                                CornerRadius="7" Padding="14,8">
+                                CornerRadius="0" Padding="14,8">
                             <ContentPresenter VerticalAlignment="Center"/>
                         </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Background" Value="#233B59"/>
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Surface" Property="Background" Value="#2D51A3"/>
-                                <Setter Property="Foreground" Value="White"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Surface" Property="BorderBrush" Value="#BACFFA"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
+
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -38,16 +27,14 @@
     </Window.Resources>
 
     <DockPanel>
-        <Border DockPanel.Dock="Top" Background="#12243B" Padding="24,16">
+        <Border DockPanel.Dock="Top" Padding="24,16">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Center" Orientation="Horizontal">
                     <RadioButton Content="Транспортная задача" Style="{StaticResource NavigationButton}"
                                  IsChecked="True" GroupName="Tasks" Margin="0,0,8,0" Click="Transport_Click"/>
                     <RadioButton Content="Симплексный метод" Style="{StaticResource NavigationButton}"
                                  GroupName="Tasks" Click="Simplex_Click"/>
                 </StackPanel>
-                <TextBlock Text="Математическое моделирование" Foreground="White"
-                           FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </DockPanel>
         </Border>
         <Frame x:Name="TaskFrame" NavigationUIVisibility="Hidden" JournalOwnership="OwnsJournal"
