@@ -1,0 +1,63 @@
+<Page x:Class="UP02_01_MM.TransportPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="clr-namespace:UP02_01_MM"
+      Title="Транспортная задача">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Исходные данные" Style="{StaticResource SectionTitle}"/>
+                    <WrapPanel Margin="0,14,0,12">
+                        <TextBlock Text="Колонки" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                        <Button Content="−" Click="MyMatrix_DeleteColumnClicked" Margin="0,0,4,6"
+                                AutomationProperties.Name="Удалить колонку"/>
+                        <Button Content="+" Click="MyMatrix_AddColumnClicked" Margin="0,0,16,6"
+                                AutomationProperties.Name="Добавить колонку"/>
+                        <TextBlock Text="Строки" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                        <Button Content="−" Click="MyMatrix_DeleteRowClicked" Margin="0,0,4,6"
+                                AutomationProperties.Name="Удалить строку"/>
+                        <Button Content="+" Click="MyMatrix_AddRowClicked" Margin="0,0,12,6"
+                                AutomationProperties.Name="Добавить строку"/>
+                        <Button Content="Очистить" Click="ClearButton_Click" Margin="0,0,0,6"/>
+                    </WrapPanel>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <local:MatrixView x:Name="MyMatrix"/>
+                    </ScrollViewer>
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button Content="Сбалансировать" Click="Button_Click" Margin="0,0,8,8"/>
+                        <ComboBox x:Name="MethodComboBox" Width="244" Height="34"
+                                  VerticalContentAlignment="Center" Margin="0,0,8,8">
+                            <ComboBoxItem x:Uid="1" Content="Метод северо-западного угла" IsSelected="True"/>
+                            <ComboBoxItem x:Uid="2" Content="Метод минимального элемента"/>
+                        </ComboBox>
+                        <Button Content="Рассчитать" Style="{StaticResource PrimaryButton}"
+                                Click="CalculateButton_Click" Margin="0,0,0,8"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="План перевозок" Style="{StaticResource SectionTitle}"/>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                  Margin="0,14,0,0">
+                        <local:MatrixView x:Name="MyOutputMatrix"/>
+                    </ScrollViewer>
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,12">
+                        <TextBlock Text="Стоимость перевозок" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock x:Name="ResultValueTextBlock" FontSize="20" FontWeight="SemiBold"
+                                   Foreground="#176348" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button Content="Экспорт в Excel" Click="ExportButton_Click" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Page>
