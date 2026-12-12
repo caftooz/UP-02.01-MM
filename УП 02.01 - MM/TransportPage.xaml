@@ -25,7 +25,8 @@
                                 AutomationProperties.Name="Удалить строку"/>
                         <Button Content="+" Click="MyMatrix_AddRowClicked" Margin="0,0,12,6"
                                 AutomationProperties.Name="Добавить строку"/>
-                        <Button Content="Очистить" Click="ClearButton_Click" Margin="0,0,0,6"/>
+                        <Button Content="Очистить" Click="ClearButton_Click" Margin="0,0,8,6"/>
+                        <Button Content="Импорт из Excel" Click="ImportButton_Click" Margin="0,0,0,6"/>
                     </WrapPanel>
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                         <local:MatrixView x:Name="MyMatrix"/>

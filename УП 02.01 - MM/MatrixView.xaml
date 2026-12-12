@@ -64,7 +64,7 @@
                                             <Border BorderBrush="Black"
                                         BorderThickness="{Binding Border}"
                                         Background="{Binding Background}"
-                                        Width="55" Height="35">
+                                        ToolTip="{Binding Text}" Width="55" Height="35">
                                                 <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                  IsReadOnly="{Binding IsReadOnly}"
                                                  Focusable="{Binding Focusable}"

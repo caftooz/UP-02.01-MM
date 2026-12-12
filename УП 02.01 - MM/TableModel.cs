@@ -9,6 +9,8 @@ namespace UP02_01_MM;
 
 public class TableModel : INotifyPropertyChanged
 {
+    internal const int MaxSize = 10;
+
     public TableModel(int[,] numbers, int[] rows, int[] columns, bool IsReadOnly = false)
     {
         _numbers = numbers;
@@ -113,18 +115,24 @@ public class TableModel : INotifyPropertyChanged
 
     public void StabilizeTable()
     {
-        if (_rows.Sum() != _columns.Sum())
+        long difference = _rows.Sum(value => (long)value) - _columns.Sum(value => (long)value);
+        if (Math.Abs(difference) > int.MaxValue ||
+            (difference > 0 && _columns.Length >= MaxSize) ||
+            (difference < 0 && _rows.Length >= MaxSize))
         {
-            if (_rows.Sum() > _columns.Sum())
-            {
-                AddEmptyColumn();
-                _columns[^1] = _rows.Sum() - _columns.Sum();
-            }
-            else
-            {
-                AddEmptyRow();
-                _rows[^1] = _columns.Sum() - _rows.Sum();
-            }
+            MessageBox.Show("Невозможно добавить фиктивного поставщика или потребителя в пределах размеров таблицы и диапазона чисел.");
+            return;
+        }
+
+        if (difference > 0)
+        {
+            AddEmptyColumn();
+            _columns[^1] = (int)difference;
+        }
+        else if (difference < 0)
+        {
+            AddEmptyRow();
+            _rows[^1] = (int)-difference;
         }
 
         for (int i = 0; i < _rows.Length; i++)
@@ -251,9 +259,9 @@ public class TableModel : INotifyPropertyChanged
     }
     private bool _isReadOnly;
 
-    public int CalculateMinElement(int[,] matrix)
+    public decimal CalculateMinElement(int[,] matrix)
     {
-        if (_rows.Sum() != _columns.Sum())
+        if (_rows.Sum(value => (long)value) != _columns.Sum(value => (long)value))
         {
             MessageBox.Show("Сумма значений в строках и столбцах не совпадает. Пожалуйста, сбалансируйте таблицу перед расчетом.");
             return 0;
@@ -284,7 +292,7 @@ public class TableModel : INotifyPropertyChanged
             {
                 foreach (var j in c)
                 {
-                    if (matrix[i, j] < minValue)
+                    if (minRow < 0 || matrix[i, j] < minValue)
                     {
                         minValue = matrix[i, j];
                         minRow = i;
@@ -306,21 +314,21 @@ public class TableModel : INotifyPropertyChanged
         return CalculateResult(matrix);
     }
 
-    public int CalculateResult(int[,] matrix)
+    public decimal CalculateResult(int[,] matrix)
     {
-        int totalCost = 0;
+        decimal totalCost = 0;
         for (int i = 0; i < _rows.Length; i++)
         {
             for (int j = 0; j < _columns.Length; j++)
             {
-                totalCost += matrix[i, j] * _numbers[i, j];
+                totalCost += (decimal)matrix[i, j] * _numbers[i, j];
             }
         }
         return totalCost;
     }
-    public int CalculateNorthWestCorner(int[,] matrix)
+    public decimal CalculateNorthWestCorner(int[,] matrix)
     {
-        if (_rows.Sum() != _columns.Sum())
+        if (_rows.Sum(value => (long)value) != _columns.Sum(value => (long)value))
         {
             MessageBox.Show("Сумма значений в строках и столбцах не совпадает. Пожалуйста, сбалансируйте таблицу перед расчетом.");
             return 0;
@@ -361,7 +369,7 @@ public class TableModel : INotifyPropertyChanged
 
     public void AddEmptyRow()
     {
-        if (_rows.Length >= 10)
+        if (_rows.Length >= MaxSize)
             return;
         int newRowIndex = _rows.Length;
         Array.Resize(ref _rows, newRowIndex + 1);
@@ -416,7 +424,7 @@ public class TableModel : INotifyPropertyChanged
     }
     public void AddEmptyColumn()
     {
-        if (_columns.Length >= 10)
+        if (_columns.Length >= MaxSize)
             return;
         int newColumnIndex = _columns.Length;
         Array.Resize(ref _columns, newColumnIndex + 1);
@@ -475,7 +483,7 @@ public class TableModel : INotifyPropertyChanged
             get => _text;
             set
             {
-                if (value is null || value.Length > 3) return;
+                if (value is null) return;
                 if (x >= 1 && y >= 1)
                 {
                     int n = 0;

@@ -71,6 +71,25 @@ public partial class TransportPage : Page
         _model.ClearTable();
         UpdateMatrixView();
     }
+    private void ImportButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Filter = "Книга Excel (*.xlsx)|*.xlsx" };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+            return;
+
+        try
+        {
+            var (tariffs, supplies, demands) = TransportWorkbook.Load(dialog.FileName);
+            _model = new TableModel(tariffs, supplies, demands);
+            UpdateMatrixView();
+        }
+        catch (Exception error)
+        {
+            MessageBox.Show($"Не удалось импортировать транспортную задачу.\n{error.Message}",
+                "Импорт из Excel", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void ExportButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new SaveFileDialog
@@ -98,11 +117,11 @@ public partial class TransportPage : Page
 
         _modelOutput.FillExelWorksheet(worksheet, row + 2, true);
 
-        if (!string.IsNullOrEmpty(ResultValueTextBlock.Text) && int.TryParse(ResultValueTextBlock.Text, out int intResult))
+        if (decimal.TryParse(ResultValueTextBlock.Text, out decimal result))
         {
             var rc = _model.GetCR();
             var range = worksheet.Range(row + 1, rc.columns.Length + 4, row + 1, rc.columns.Length + 6).Merge();
-            range.Value = intResult;
+            range.Value = (double)result;
             range.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
             range.Style.Font.Bold = true;
             range.Style.Font.FontSize = 14;
@@ -120,7 +139,7 @@ public partial class TransportPage : Page
         UpdateMatrixView();
         if (MethodComboBox.SelectedItem is ComboBoxItem selectedItem)
         {
-            int result = 0;
+            decimal result = 0;
             string selectedMethod = selectedItem.Uid;
             if (selectedMethod == "1")
             {
