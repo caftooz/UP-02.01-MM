@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace UP02_01_MM;
 
@@ -35,13 +36,13 @@ public partial class SimplexPage : Page
         CoefficientTable.RowDefinitions.Clear();
         CoefficientTable.ColumnDefinitions.Clear();
 
-        CoefficientTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(80) });
+        CoefficientTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(78) });
         for (int col = 0; col < variables; col++)
-            CoefficientTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(92) });
-        CoefficientTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(75) });
-        CoefficientTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(126) });
+            CoefficientTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(88) });
+        CoefficientTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(56) });
+        CoefficientTable.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(116) });
         for (int row = 0; row < constraints + 3; row++)
-            CoefficientTable.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            CoefficientTable.RowDefinitions.Add(new RowDefinition { Height = new GridLength(35) });
 
         _objective = new TextBox[variables];
         _domains = new ComboBox[variables];
@@ -49,11 +50,14 @@ public partial class SimplexPage : Page
         _relations = new ComboBox[constraints];
         _bounds = new TextBox[constraints];
 
-        AddLabel(0, 0, "Строка");
+        AddCell(null, 0, 0);
         AddLabel(1, 0, "Область");
         AddLabel(2, 0, "F");
-        AddLabel(0, variables + 1, "Связь");
+        AddLabel(0, variables + 1, "Знак");
         AddLabel(0, variables + 2, "Правая часть");
+        AddCell(null, 1, variables + 1);
+        AddCell(null, 1, variables + 2);
+        AddCell(null, 2, variables + 1);
 
         for (int col = 0; col < variables; col++)
         {
@@ -94,7 +98,8 @@ public partial class SimplexPage : Page
         AddCell(new TextBlock
         {
             Text = text,
-            FontWeight = FontWeights.SemiBold,
+            FontWeight = row == 0 ? FontWeights.SemiBold : FontWeights.Normal,
+            HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         }, row, col);
     }
@@ -103,8 +108,13 @@ public partial class SimplexPage : Page
     {
         var input = new TextBox
         {
-            Style = (Style)FindResource("NumberBox"),
-            Text = value ?? ""
+            Text = value ?? "",
+            MaxLength = 40,
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            ToolTip = "Пустая ячейка считается нулём"
         };
         AutomationProperties.SetName(input, name);
         input.TextChanged += InputChanged;
@@ -116,7 +126,8 @@ public partial class SimplexPage : Page
     {
         var input = new ComboBox
         {
-            MinHeight = 32,
+            Margin = new Thickness(3),
+            HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             ItemsSource = options,
             SelectedIndex = index
@@ -127,12 +138,19 @@ public partial class SimplexPage : Page
         return input;
     }
 
-    private void AddCell(FrameworkElement element, int row, int col)
+    private void AddCell(FrameworkElement? element, int row, int col)
     {
-        element.Margin = new Thickness(0, 0, 6, 6);
-        Grid.SetRow(element, row);
-        Grid.SetColumn(element, col);
-        CoefficientTable.Children.Add(element);
+        bool lastColumn = col == CoefficientTable.ColumnDefinitions.Count - 1;
+        bool lastRow = row == CoefficientTable.RowDefinitions.Count - 1;
+        var cell = new Border
+        {
+            Child = element,
+            BorderThickness = new Thickness(0, 0, lastColumn ? 0 : 1, lastRow ? 0 : 1)
+        };
+        cell.SetResourceReference(Border.BorderBrushProperty, SystemColors.ActiveBorderBrushKey);
+        Grid.SetRow(cell, row);
+        Grid.SetColumn(cell, col);
+        CoefficientTable.Children.Add(cell);
     }
 
     private void InputChanged(object sender, RoutedEventArgs e) => InvalidateResult();
@@ -252,7 +270,7 @@ public partial class SimplexPage : Page
             {
                 var values = result.Variables.Select((value, i) => $"x{i + 1} = {value:G10}");
                 ShowResult($"Оптимум F = {result.Value:G10}",
-                    $"{string.Join("    ", values)}\nИтераций: {result.Iterations}");
+                    $"{string.Join('\n', values)}\nИтераций: {result.Iterations}");
             }
             else
             {

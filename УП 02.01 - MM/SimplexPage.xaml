@@ -2,72 +2,73 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Title="Симплексный метод">
-    <Page.Resources>
-        <Style x:Key="NumberBox" TargetType="TextBox">
-            <Setter Property="MinWidth" Value="72"/>
-            <Setter Property="MinHeight" Value="32"/>
-            <Setter Property="Padding" Value="6,3"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="HorizontalContentAlignment" Value="Right"/>
-            <Setter Property="BorderBrush" Value="#CDD8E8"/>
-            <Setter Property="MaxLength" Value="40"/>
-        </Style>
-    </Page.Resources>
-
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel x:Name="Workspace" Margin="24" MaxWidth="1320">
-            <TextBlock Text="Симплексный метод" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,14"/>
-            <Border>
-                <StackPanel>
-                    <WrapPanel>
-                        <StackPanel Margin="0,0,14,8">
-                            <Label Target="{Binding ElementName=VariableCount}" Content="Переменные" Padding="0,0,0,5"/>
-                            <TextBox x:Name="VariableCount" Style="{StaticResource NumberBox}" MaxLength="3"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,14,8">
-                            <Label Target="{Binding ElementName=ConstraintCount}" Content="Ограничения" Padding="0,0,0,5"/>
-                            <TextBox x:Name="ConstraintCount" Style="{StaticResource NumberBox}" MaxLength="3"/>
-                        </StackPanel>
-                        <Button Content="Применить размеры" Click="Resize_Click"
-                                VerticalAlignment="Bottom" Margin="0,0,22,8"/>
-                        <StackPanel Margin="0,0,14,8">
-                            <Label Target="{Binding ElementName=Direction}" Content="Целевая функция" Padding="0,0,0,5"/>
-                            <ComboBox x:Name="Direction" Width="140" Height="32" SelectedIndex="0"
-                                      VerticalContentAlignment="Center" SelectionChanged="InputChanged">
-                                <ComboBoxItem Content="Максимум"/>
-                                <ComboBoxItem Content="Минимум"/>
-                            </ComboBox>
-                        </StackPanel>
-                    </WrapPanel>
+        <Grid x:Name="Workspace" Margin="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="Коэффициенты задачи" Margin="0,10,0,5"/>
-                    <TextBlock Text="В строке F введите целевую функцию. Пустые ячейки считаются нулями."
-                               Foreground="#4F627B" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
-                                  MaxHeight="385" Focusable="False">
-                        <Grid x:Name="CoefficientTable" HorizontalAlignment="Left"/>
-                    </ScrollViewer>
+            <StackPanel>
+                <TextBlock Text="Исходные данные"/>
+                <WrapPanel Margin="0,14,0,12">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,12,6">
+                        <Label Target="{Binding ElementName=VariableCount}" Content="Переменные"
+                               Padding="0" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBox x:Name="VariableCount" Width="48" Height="30" MaxLength="3"
+                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,12,6">
+                        <Label Target="{Binding ElementName=ConstraintCount}" Content="Ограничения"
+                               Padding="0" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBox x:Name="ConstraintCount" Width="48" Height="30" MaxLength="3"
+                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                    <Button Content="Применить" Height="30" Padding="8,0"
+                            Click="Resize_Click" Margin="0,0,12,6"/>
+                    <Button Content="Импорт из Excel" Height="30" Padding="8,0"
+                            Click="Open_Click" Margin="0,0,0,6"/>
+                </WrapPanel>
 
-                    <WrapPanel Margin="0,14,0,0">
-                        <Button Content="Решить" 
-                                Click="Solve_Click" Margin="0,0,8,6"/>
-                        <Button Content="Очистить" Click="Clear_Click" Margin="0,0,8,6"/>
-                        <Button Content="Пример" Click="Example_Click" Margin="0,0,20,6"/>
-                        <Button Content="Открыть Excel" Click="Open_Click" Margin="0,0,8,6"/>
-                        <Button Content="Сохранить в Excel" Click="Save_Click" Margin="0,0,0,6"/>
-                    </WrapPanel>
-                </StackPanel>
-            </Border>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                              MaxHeight="385" Focusable="False">
+                    <Border BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"
+                            BorderThickness="1" Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+                            HorizontalAlignment="Left">
+                        <Grid x:Name="CoefficientTable"/>
+                    </Border>
+                </ScrollViewer>
 
-            <Border x:Name="ResultCard" Margin="0,14,0,0" Visibility="Collapsed">
-                <StackPanel>
-                    <TextBlock x:Name="ResultTitle"
+                <WrapPanel Margin="0,16,0,0">
+                    <ComboBox x:Name="Direction" Width="118" Height="30" SelectedIndex="0"
+                              AutomationProperties.Name="Направление оптимизации"
+                              VerticalContentAlignment="Center" Margin="0,0,8,8"
+                              SelectionChanged="InputChanged">
+                        <ComboBoxItem Content="Максимум"/>
+                        <ComboBoxItem Content="Минимум"/>
+                    </ComboBox>
+                    <Button Content="Рассчитать" Height="30" Padding="8,0"
+                            Click="Solve_Click" Margin="0,0,8,8"/>
+                    <Button Content="Очистить" Height="30" Padding="8,0"
+                            Click="Clear_Click" Margin="0,0,8,8"/>
+                    <Button Content="Пример" Height="30" Padding="8,0"
+                            Click="Example_Click" Margin="0,0,0,8"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Результат"/>
+                <StackPanel x:Name="ResultCard" Margin="0,14,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="ResultTitle" FontSize="18" FontWeight="SemiBold"
                                AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap"/>
-                    <TextBox x:Name="ResultText" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="130"
-                             VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0"
-                             Padding="0" Margin="0,5,0,0" FontSize="15"/>
+                    <TextBox x:Name="ResultText" IsReadOnly="True" TextWrapping="Wrap"
+                             MaxHeight="260" VerticalScrollBarVisibility="Auto"
+                             Background="Transparent" BorderThickness="0" Padding="0" Margin="0,6,0,0"/>
                 </StackPanel>
-            </Border>
-        </StackPanel>
+                <Button Content="Экспорт в Excel" Height="30" Padding="8,0" Margin="0,14,0,0"
+                        Click="Save_Click" HorizontalAlignment="Left"/>
+            </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>
