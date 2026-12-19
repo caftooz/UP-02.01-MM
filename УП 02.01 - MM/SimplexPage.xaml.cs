@@ -198,19 +198,20 @@ public partial class SimplexPage : Page
 
     private void LoadExample()
     {
-        FillTable(new LinearProblem(true, [30, 20], 0,
+        FillTable(new LinearProblem(true, [5, 13], 0,
             [VariableDomain.NonNegative, VariableDomain.NonNegative],
             [
-                new([2, 1], Relation.LessOrEqual, 100),
-                new([1, 1], Relation.LessOrEqual, 60),
-                new([1, 4], Relation.LessOrEqual, 180)
-            ]));
+                new([14, 40], Relation.LessOrEqual, 1200),
+                new([15, 27], Relation.LessOrEqual, 993),
+                new([20, 4], Relation.LessOrEqual, 1097)
+            ], IntegerVariables: true));
     }
 
     private void FillTable(LinearProblem problem)
     {
         BuildTable(problem.Objective.Length, problem.Constraints.Length);
         Direction.SelectedIndex = problem.Maximize ? 0 : 1;
+        IntegerVariables.IsChecked = problem.IntegerVariables;
         _constant.Text = problem.Constant.ToString(CultureInfo.InvariantCulture);
         for (int col = 0; col < _objective.Length; col++)
         {
@@ -238,7 +239,8 @@ public partial class SimplexPage : Page
         }
 
         return new LinearProblem(Direction.SelectedIndex == 0, _objective.Select(ReadNumber).ToArray(),
-            ReadNumber(_constant), _domains.Select(input => (VariableDomain)input.SelectedIndex).ToArray(), constraints);
+            ReadNumber(_constant), _domains.Select(input => (VariableDomain)input.SelectedIndex).ToArray(),
+            constraints, IntegerVariables.IsChecked == true);
     }
 
     private static double ReadNumber(TextBox input)
@@ -264,17 +266,20 @@ public partial class SimplexPage : Page
             _result = null;
             Workspace.IsEnabled = false;
             ShowResult("Выполняется расчёт…");
-            SimplexResult result = await Task.Run(() => SimplexSolver.Solve(problem));
+            SimplexResult result = await Task.Run(() => problem.IntegerVariables
+                ? IntegerLinearSolver.Solve(problem)
+                : SimplexSolver.Solve(problem));
             _result = result;
             if (result.Status == SimplexStatus.Optimal)
             {
-                var values = result.Variables.Select((value, i) => $"x{i + 1} = {value:G10}");
+                string planFormat = problem.IntegerVariables ? "F0" : "G10";
+                var values = result.Variables.Select((value, i) => $"x{i + 1} = {value.ToString(planFormat)}");
                 ShowResult($"Оптимум F = {result.Value:G10}",
                     $"{string.Join('\n', values)}\nИтераций: {result.Iterations}");
             }
             else
             {
-                ShowResult(SimplexWorkbook.StatusText(result.Status));
+                ShowResult(SimplexWorkbook.StatusText(result.Status, problem.IntegerVariables));
             }
         }
         catch (Exception error) when (error is FormatException or ArithmeticException)

@@ -11,7 +11,8 @@ internal sealed record LinearProblem(
     double[] Objective,
     double Constant,
     VariableDomain[] Domains,
-    LinearConstraint[] Constraints)
+    LinearConstraint[] Constraints,
+    bool IntegerVariables = false)
 {
     public const int MaxVariables = 100;
     public const int MaxConstraints = 100;

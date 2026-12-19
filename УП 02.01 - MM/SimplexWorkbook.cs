@@ -45,7 +45,14 @@ internal static class SimplexWorkbook
                 (Relation)ReadChoice(sheet.Cell(row, signColumn), Relations), ReadNumber(sheet.Cell(row, rightColumn)));
         }
 
-        return new LinearProblem(maximize, objective, ReadNumber(sheet.Cell(4, rightColumn)), domains, rows);
+        bool integerVariables = sheet.Cell("E1").GetString() switch
+        {
+            "" => false,
+            "Целые переменные" => true,
+            _ => throw new FormatException("Неизвестный режим расчёта в ячейке E1.")
+        };
+        return new LinearProblem(maximize, objective, ReadNumber(sheet.Cell(4, rightColumn)), domains, rows,
+            integerVariables);
     }
 
     public static void Save(string path, LinearProblem problem, SimplexResult? result)
@@ -60,6 +67,8 @@ internal static class SimplexWorkbook
         sheet.Cell("B1").Value = variables;
         sheet.Cell("C1").Value = problem.Constraints.Length;
         sheet.Cell("D1").Value = problem.Maximize ? "MAX" : "MIN";
+        if (problem.IntegerVariables)
+            sheet.Cell("E1").Value = "Целые переменные";
         sheet.Cell("A2").Value = "Строка";
         sheet.Cell("A3").Value = "Область";
         sheet.Cell("A4").Value = "F";
@@ -92,7 +101,7 @@ internal static class SimplexWorkbook
         if (result is not null)
         {
             var solution = workbook.Worksheets.Add("Решение");
-            solution.Cell("A1").Value = StatusText(result.Status);
+            solution.Cell("A1").Value = StatusText(result.Status, problem.IntegerVariables);
             solution.Cell("A2").Value = "Итераций";
             solution.Cell("B2").Value = result.Iterations;
             if (result.Status == SimplexStatus.Optimal)
@@ -112,10 +121,10 @@ internal static class SimplexWorkbook
         workbook.SaveAs(path);
     }
 
-    public static string StatusText(SimplexStatus status) => status switch
+    public static string StatusText(SimplexStatus status, bool integerVariables) => status switch
     {
         SimplexStatus.Optimal => "Оптимальный план найден",
-        SimplexStatus.Infeasible => "Нет допустимых решений",
+        SimplexStatus.Infeasible => integerVariables ? "Нет допустимых целочисленных решений" : "Нет допустимых решений",
         _ => "Целевая функция не ограничена"
     };
 

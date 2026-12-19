@@ -48,6 +48,9 @@
                         <ComboBoxItem Content="Максимум"/>
                         <ComboBoxItem Content="Минимум"/>
                     </ComboBox>
+                    <CheckBox x:Name="IntegerVariables" Content="Целые переменные" Height="30"
+                              VerticalContentAlignment="Center" Margin="0,0,8,8"
+                              Checked="InputChanged" Unchecked="InputChanged"/>
                     <Button Content="Рассчитать" Height="30" Padding="8,0"
                             Click="Solve_Click" Margin="0,0,8,8"/>
                     <Button Content="Очистить" Height="30" Padding="8,0"
